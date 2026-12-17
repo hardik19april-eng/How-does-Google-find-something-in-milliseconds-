@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Behind the Search</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #202b3c;
+        }
+
+        header {
+            padding: 22px 8%;
+            background: white;
+            border-bottom: 1px solid #e5eaf0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        header span {
+            color: #2878e8;
+        }
+
+        .main {
+            max-width: 750px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .tag {
+            color: #2878e8;
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            color: #68778b;
+            line-height: 1.6;
+        }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2878e8;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #195fc2;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 1px solid #e4e9f0;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .step {
+            background: white;
+            padding: 17px 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .step.active {
+            opacity: 1;
+            background: #eaf2ff;
+            border: 2px solid #2878e8;
+        }
+
+        .step h3 {
+            font-size: 15px;
+            color: #2878e8;
+        }
+
+        .step p {
+            font-size: 12px;
+            color: #68778b;
+        }
+
+        .progress {
+            height: 6px;
+            background: #e6ebf2;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        #bar {
+            width: 0%;
+            height: 6px;
+            background: #2878e8;
+            border-radius: 10px;
+            transition: 0.4s;
+        }
+
+        .page {
+            background: #f7f9fc;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .match {
+            color: #15945d;
+            font-weight: bold;
+        }
+
+        .no-match {
+            color: #999;
+        }
+
+        .result {
+            border-bottom: 1px solid #e7ebf0;
+            padding: 15px 0;
+        }
+
+        .result h3 {
+            color: #2878e8;
+            margin: 5px 0;
+        }
+
+        .result p {
+            color: #68778b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .small {
+            color: #8995a5;
+            font-size: 12px;
+        }
+
+        .experiment input {
+            width: 100%;
+            padding: 0;
+            accent-color: #2878e8;
+        }
+
+        .answer {
+            background: #eaf2ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #244c7e;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #8995a5;
+            font-size: 13px;
+        }
+
+        @media(max-width: 550px) {
+            .main {
+                margin-top: 35px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .steps {
+                gap: 6px;
+            }
+
+            .step {
+                padding: 12px 5px;
+            }
+
+            .search {
+                flex-wrap: wrap;
+            }
+
+            .search button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    behind <span>the search.</span>
+</header>
+
+<div class="main">
+
+    <div class="tag">A MINI EXPLORABLE</div>
+
+    <h1>How does Google find something in milliseconds?</h1>
+
+    <p class="intro">
+        The internet has billions of pages.
+        So how does a search engine find exactly
+        what you want? Let's find out!
+    </p>
+
+    <!-- SEARCH BAR -->
+
+    <div class="search">
+        <input
+            id="query"
+            type="text"
+            placeholder="Try searching for planets..."
+            onkeydown="if(event.key === 'Enter') search()"
+        >
+
+        <button onclick="search()">Search</button>
+    </div>
+
+    <!-- THREE SEARCH STAGES -->
+
+    <div class="steps">
+
+        <div class="step" id="step1">
+            <h3>01. Crawl</h3>
+            <p>Discover pages</p>
+        </div>
+
+        <div class="step" id="step2">
+            <h3>02. Index</h3>
+            <p>Save information</p>
+        </div>
+
+        <div class="step" id="step3">
+            <h3>03. Rank</h3>
+            <p>Sort results</p>
+        </div>
+
+    </div>
+
+    <div class="progress">
+        <div id="bar"></div>
+    </div>
+
+    <p class="small" id="status">
+        Waiting for your search...
+    </p>
+
+    <!-- DISCOVERED PAGES -->
+
+    <div class="card">
+
+        <h3>What did the search engine find?</h3>
+
+        <div id="pages">
+            <p class="small">
+                Your discovered pages will appear here.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- SEARCH RESULTS -->
+
+    <div class="card">
+
+        <h3>Your search results</h3>
+
+        <div id="results">
+            <p class="small">
+                Search for something to see the results.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- INTERACTIVE EXPERIMENT -->
+
+    <div class="card experiment">
+
+        <h3>Experiment: What if the internet got bigger?</h3>
+
+        <p class="intro">
+            Imagine that a search engine has to check
+            different numbers of pages. Move the slider
+            and see how the work changes.
+        </p>
+
+        <input
+            type="range"
+            id="pageSlider"
+            min="10"
+            max="1000"
+            value="100"
+            step="10"
+            oninput="experiment()"
+        >
+
+        <h2 id="pageNumber">100 pages</h2>
+
+        <p id="work">
+            100 pages to check without an index.
+        </p>
+
+        <div class="answer" id="explanation">
+            An index helps a search engine jump directly
+            to pages containing your search words instead
+            of checking every page.
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    Made to understand the invisible world of search.
+</footer>
+
+
+<script>
+
+// Our small collection of imaginary websites.
+
+const websites = [
+
+    {
+        name: "planet-facts.html",
+        title: "All About Planets",
+        text: "Learn about planets, the Sun, Earth and space."
+    },
+
+    {
+        name: "space-guide.html",
+        title: "Exploring the Universe",
+        text: "Discover stars, galaxies, planets and the solar system."
+    },
+
+    {
+        name: "ocean-life.html",
+        title: "Life Under the Ocean",
+        text: "Explore fish, oceans and marine animals."
+    },
+
+    {
+        name: "tech-world.html",
+        title: "Technology Explained",
+        text: "Learn about computers, internet and artificial intelligence."
+    },
+
+    {
+        name: "moon-guide.html",
+        title: "Our Moon",
+        text: "Discover the Moon, its surface and its relationship with Earth."
+    },
+
+    {
+        name: "earth-facts.html",
+        title: "Amazing Earth Facts",
+        text: "Explore Earth, oceans, continents and nature."
+    }
+
+];
+
+
+// This function runs when someone searches.
+
+function search() {
+
+    let query = document.getElementById("query")
+        .value.toLowerCase().trim();
+
+    if (query === "") {
+        alert("Please enter something first!");
+        return;
+    }
+
+    // Reset the old search.
+
+    document.getElementById("pages").innerHTML = "";
+    document.getElementById("results").innerHTML = "";
+
+    showStep(1);
+
+    document.getElementById("status").textContent =
+        "Crawling: discovering web pages...";
+
+    setTimeout(function() {
+
+        showStep(2);
+
+        document.getElementById("status").textContent =
+            "Indexing: organizing information...";
+
+        showPages(query);
+
+    }, 700);
+
+    setTimeout(function() {
+
+        showStep(3);
+
+        document.getElementById("status").textContent =
+            "Ranking: finding the best matches...";
+
+        showResults(query);
+
+    }, 1400);
+
+    setTimeout(function() {
+
+        document.getElementById("bar").style.width = "100%";
+
+        document.getElementById("status").textContent =
+            "Search complete! Here are your results.";
+
+    }, 1600);
+
+}
+
+
+// Highlights the current stage.
+
+function showStep(number) {
+
+    for (let i = 1; i <= 3; i++) {
+
+        document.getElementById("step" + i)
+            .classList.remove("active");
+
+    }
+
+    document.getElementById("step" + number)
+        .classList.add("active");
+
+    document.getElementById("bar").style.width =
+        (number * 30) + "%";
+
+}
+
+
+// Shows the pages discovered by our mini search engine.
+
+function showPages(query) {
+
+    let output = "";
+
+    websites.forEach(function(site) {
+
+        let text = (site.title + " " + site.text)
+            .toLowerCase();
+
+        let found = text.includes(query);
+
+        output += `
+            <div class="page">
+                <span>${site.name}</span>
+
+                <span class="${found ? 'match' : 'no-match'}">
+                    ${found ? '● MATCH' : '○ NO MATCH'}
+                </span>
+            </div>
+        `;
+
+    });
+
+    document.getElementById("pages").innerHTML = output;
+
+}
+
+
+// Finds and ranks matching websites.
+
+function showResults(query) {
+
+    let matches = [];
+
+    websites.forEach(function(site) {
+
+        let title = site.title.toLowerCase();
+        let text = site.text.toLowerCase();
+
+        let words = query.split(/\s+/);
+
+        let score = 0;
+
+        words.forEach(function(word) {
+
+            if (title.includes(word)) {
+                score += 3;
+            }
+
+            if (text.includes(word)) {
+                score += 1;
+            }
+
+        });
+
+        if (score > 0) {
+
+            matches.push({
+                site: site,
+                score: score
+            });
+
+        }
+
+    });
+
+    // Put the highest scoring pages first.
+
+    matches.sort(function(a, b) {
+        return b.score - a.score;
+    });
+
+    let output = "";
+
+    matches.forEach(function(item) {
+
+        output += `
+            <div class="result">
+
+                <div class="small">
+                    ${item.site.name}
+                </div>
+
+                <h3>${item.site.title}</h3>
+
+                <p>${item.site.text}</p>
+
+                <div class="small">
+                    Relevance score: ${item.score}
+                </div>
+
+            </div>
+        `;
+
+    });
+
+    if (matches.length === 0) {
+
+        output = "<p>No matching pages found. Try another search!</p>";
+
+    }
+
+    document.getElementById("results").innerHTML = output;
+
+}
+
+
+// Our page-size experiment.
+
+function experiment() {
+
+    let number = document.getElementById("pageSlider").value;
+
+    document.getElementById("pageNumber").textContent =
+        number + " pages";
+
+    document.getElementById("work").textContent =
+        "Without an index, the engine may need to check all " +
+        number + " pages.";
+
+    let indexedWork = Math.ceil(Math.log2(number));
+
+    document.getElementById("explanation").textContent =
+        "Without an index: up to " + number +
+        " page checks. With a simplified sorted index: " +
+        "about " + indexedWork +
+        " lookup steps to find a word. Real search engines use " +
+        "more sophisticated indexing systems.";
+
+}
+
+
+// Show the experiment when the page opens.
+
+experiment();
+
+</script>
+
+</body>
+</html>
